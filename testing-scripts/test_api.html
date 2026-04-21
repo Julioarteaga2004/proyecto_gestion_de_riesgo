@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba API Usuarios</title>
+</head>
+<body>
+    <h1>Prueba API de Usuarios</h1>
+    <button onclick="testAddUser()">Probar Agregar Usuario</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAddUser() {
+            const payload = {
+                action: 'add_user',
+                nombre_completo: 'Usuario de Prueba API',
+                email: 'prueba' + Date.now() + '@example.com',
+                rol: 'inspector_reportes',
+                empresa: 'Empresa de Prueba API'
+            };
+
+            console.log('Enviando JSON');
+
+            try {
+                const response = await fetch('http://localhost:8012/SRARO-AVANCE6/public/api/users.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log('Estado HTTP:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const text = await response.text();
+                let result;
+
+                try {
+                    result = JSON.parse(text);
+                } catch (parseError) {
+                    throw new Error(`Respuesta no JSON. status=${response.status} body=\n${text}`);
+                }
+
+                console.log('Respuesta:', result);
+
+                document.getElementById('result').innerHTML = `
+                    <h2>Resultado:</h2>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                `;
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h2>Error:</h2>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
